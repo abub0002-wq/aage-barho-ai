@@ -1,5 +1,5 @@
 
-name: Build AAGE BARHO AI APK
+name: Build AAGE BARHO AI
 
 on:
   workflow_dispatch:
@@ -28,13 +28,9 @@ jobs:
           echo "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "/usr/local/lib/android/sdk/platform-tools" >> "$GITHUB_PATH"
 
-      - name: Accept Android SDK Licenses
-        run: |
-          set +o pipefail
-          yes | sdkmanager --licenses
-
       - name: Install Android SDK packages
         run: |
+          yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle
@@ -45,8 +41,13 @@ jobs:
       - name: Extract project ZIP
         run: unzip -q AAGE_BARHO_AI_Project.zip -d project
 
-      - name: Apply corrected Android settings
+      - name: Use corrected Android build file
         run: cp app/build.gradle project/app/build.gradle
+
+      - name: Use corrected notification listener
+        run: |
+          mkdir -p project/app/src/main/java/com/aagebarho/ai
+          cp app/src/main/java/com/aagebarho/ai/MessageListener.kt project/app/src/main/java/com/aagebarho/ai/MessageListener.kt
 
       - name: Build Android APK
         run: gradle -p project :app:assembleDebug
@@ -56,4 +57,3 @@ jobs:
         with:
           name: AAGE-BARHO-AI-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
-
