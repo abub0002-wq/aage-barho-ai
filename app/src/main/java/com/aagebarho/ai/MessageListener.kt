@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import androidx.core.app.NotificationManagerCompat
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -29,9 +30,11 @@ class MessageListener : NotificationListenerService() {
         if (message.isBlank()) return
 
         thread {
+            var connection: HttpURLConnection? = null
+
             try {
                 val url = URL("http://127.0.0.1:3000/notify")
-                val connection = url.openConnection() as HttpURLConnection
+                connection = url.openConnection() as HttpURLConnection
 
                 connection.requestMethod = "POST"
                 connection.connectTimeout = 10000
@@ -58,25 +61,29 @@ class MessageListener : NotificationListenerService() {
                 )
 
                 showResult(reply)
-                connection.disconnect()
 
             } catch (e: Exception) {
                 android.util.Log.e("AAGE_BARHO", "Notification error", e)
+            } finally {
+                connection?.disconnect()
             }
         }
     }
 
     private fun showResult(message: String) {
-        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val channelId = "aage_barho_messages"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val systemManager =
+                getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
             val channel = NotificationChannel(
                 channelId,
                 "AAGE BARHO AI",
                 NotificationManager.IMPORTANCE_DEFAULT
             )
-            manager.createNotificationChannel(channel)
+
+            systemManager.createNotificationChannel(channel)
         }
 
         val notification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -91,6 +98,7 @@ class MessageListener : NotificationListenerService() {
             .setAutoCancel(true)
             .build()
 
-        manager.notify(System.currentTimeMillis().toInt(), notification)
+        NotificationManagerCompat.from(this)
+            .notify(System.currentTimeMillis().toInt(), notification)
     }
 }
