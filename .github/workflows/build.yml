@@ -39,10 +39,12 @@ jobs:
 
       - name: Copy updated Android files
         run: |
-          test -f app/build.gradle
-          test -f app/src/main/java/com/aagebarho/ai/MessageListener.kt
           cp app/build.gradle project/app/build.gradle
           cp app/src/main/java/com/aagebarho/ai/MessageListener.kt project/app/src/main/java/com/aagebarho/ai/MessageListener.kt
+
+      - name: Add AppCompat dependency
+        run: |
+          sed -i "/dependencies {/a\\    implementation 'androidx.appcompat:appcompat:1.7.0'" project/app/build.gradle
 
       - name: Build APK
         run: gradle -p project :app:assembleDebug
