@@ -37,11 +37,19 @@ jobs:
       - name: Extract project
         run: unzip -q AAGE_BARHO_AI_Project.zip -d project
 
-      - name: Replace app Gradle file
+      - name: Copy app Gradle file
         run: |
           test -f app/build.gradle
           cp app/build.gradle project/app/build.gradle
-          cat project/app/build.gradle
+
+      - name: Add AppCompat dependency
+        run: |
+          cat >> project/app/build.gradle <<'EOF'
+
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+          }
+          EOF
 
       - name: Build APK
         run: gradle -p project :app:assembleDebug
