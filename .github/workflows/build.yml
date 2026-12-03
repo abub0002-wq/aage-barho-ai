@@ -45,6 +45,9 @@ jobs:
       - name: Extract project ZIP
         run: unzip -q AAGE_BARHO_AI_Project.zip -d project
 
+      - name: Apply corrected Android settings
+        run: cp app/build.gradle project/app/build.gradle
+
       - name: Build Android APK
         run: gradle -p project :app:assembleDebug
 
