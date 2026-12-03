@@ -37,19 +37,12 @@ jobs:
       - name: Extract project
         run: unzip -q AAGE_BARHO_AI_Project.zip -d project
 
-      - name: Copy app Gradle file
+      - name: Copy updated Android files
         run: |
           test -f app/build.gradle
+          test -f app/src/main/java/com/aagebarho/ai/MessageListener.kt
           cp app/build.gradle project/app/build.gradle
-
-      - name: Add AppCompat dependency
-        run: |
-          cat >> project/app/build.gradle <<'EOF'
-
-          dependencies {
-              implementation 'androidx.appcompat:appcompat:1.7.0'
-          }
-          EOF
+          cp app/src/main/java/com/aagebarho/ai/MessageListener.kt project/app/src/main/java/com/aagebarho/ai/MessageListener.kt
 
       - name: Build APK
         run: gradle -p project :app:assembleDebug
