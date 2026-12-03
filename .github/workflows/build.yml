@@ -4,7 +4,8 @@ name: Build AAGE BARHO AI APK
 on:
   workflow_dispatch:
   push:
-    branches: ["main"]
+    branches:
+      - main
 
 jobs:
   build:
